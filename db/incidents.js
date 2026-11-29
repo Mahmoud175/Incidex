@@ -245,42 +245,106 @@ async function getHistory(incidentId) {
 // ---------------------------------------------------------------- dashboard
 
 // Everything the dashboard cards/charts need in one call.
-async function getDashboardStats() {
-  const [totals, byStatus, bySeverity, byCategory, recent, perDay] = await Promise.all([
-    query(`
-      SELECT COUNT(*)::int AS total,
-             COUNT(*) FILTER (WHERE status NOT IN ('resolved', 'closed'))::int AS open_total,
-             COUNT(*) FILTER (WHERE severity = 'critical'
-                              AND status NOT IN ('resolved', 'closed'))::int AS open_critical,
-             COUNT(*) FILTER (WHERE assigned_to IS NULL
-                              AND status NOT IN ('resolved', 'closed'))::int AS unassigned,
-             ROUND(AVG(EXTRACT(EPOCH FROM (resolved_at - created_at)) / 3600)
-                   FILTER (WHERE resolved_at IS NOT NULL)::numeric, 1)::float AS avg_hours_to_resolve
-      FROM incidents`),
-    query("SELECT status, COUNT(*)::int AS count FROM incidents GROUP BY status"),
-    query("SELECT severity, COUNT(*)::int AS count FROM incidents GROUP BY severity"),
-    query("SELECT category, COUNT(*)::int AS count FROM incidents GROUP BY category ORDER BY count DESC"),
-    query(`${INCIDENT_SELECT} ORDER BY i.created_at DESC LIMIT 5`),
-    query(`
-      SELECT to_char(d::date, 'YYYY-MM-DD') AS day, COUNT(i.id)::int AS count
-      FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, interval '1 day') d
-      LEFT JOIN incidents i ON i.created_at::date = d::date
-      GROUP BY d ORDER BY d`),
-  ]);
 
-  // Turn the GROUP BY rows into { open: 3, investigating: 1, ... } with zeros filled in.
-  const toMap = (rows, key, allKeys) =>
-    Object.fromEntries(allKeys.map((k) => [k, rows.find((r) => r[key] === k)?.count || 0]));
+async function getDashboardStats(reportedBy = null) {
+    const params = reportedBy === null ? [] : [reportedBy];
 
-  return {
-    ...totals.rows[0],
-    byStatus: toMap(byStatus.rows, "status", STATUSES),
-    bySeverity: toMap(bySeverity.rows, "severity", SEVERITIES),
-    byCategory: toMap(byCategory.rows, "category", CATEGORIES),
-    last14Days: perDay.rows,
-    recent: recent.rows,
-  };
+    const where = reportedBy === null
+        ? ""
+        : "WHERE reported_by = $1";
+
+    const incidentWhere = reportedBy === null
+        ? ""
+        : "WHERE i.reported_by = $1";
+
+    const dayFilter = reportedBy === null
+        ? ""
+        : "AND i.reported_by = $1";
+
+    const [totals, byStatus, bySeverity, byCategory, recent, perDay] =
+        await Promise.all([
+            query(`
+                SELECT COUNT(*)::int AS total,
+                    COUNT(*) FILTER (
+                        WHERE status NOT IN ('resolved', 'closed')
+                    )::int AS open_total,
+                    COUNT(*) FILTER (
+                        WHERE severity = 'critical'
+                        AND status NOT IN ('resolved', 'closed')
+                    )::int AS open_critical,
+                    COUNT(*) FILTER (
+                        WHERE assigned_to IS NULL
+                        AND status NOT IN ('resolved', 'closed')
+                    )::int AS unassigned,
+                    ROUND(AVG(
+                        EXTRACT(EPOCH FROM (resolved_at - created_at)) / 3600
+                    ) FILTER (
+                        WHERE resolved_at IS NOT NULL
+                    )::numeric, 1)::float AS avg_hours_to_resolve
+                FROM incidents
+                ${where}
+            `, params),
+
+            query(`
+                SELECT status, COUNT(*)::int AS count
+                FROM incidents ${where}
+                GROUP BY status
+            `, params),
+
+            query(`
+                SELECT severity, COUNT(*)::int AS count
+                FROM incidents ${where}
+                GROUP BY severity
+            `, params),
+
+            query(`
+                SELECT category, COUNT(*)::int AS count
+                FROM incidents ${where}
+                GROUP BY category
+                ORDER BY count DESC
+            `, params),
+
+            query(`
+                ${INCIDENT_SELECT}
+                ${incidentWhere}
+                ORDER BY i.created_at DESC
+                LIMIT 5
+            `, params),
+
+            query(`
+                SELECT to_char(d::date, 'YYYY-MM-DD') AS day,
+                    COUNT(i.id)::int AS count
+                FROM generate_series(
+                    CURRENT_DATE - 13,
+                    CURRENT_DATE,
+                    interval '1 day'
+                ) d
+                LEFT JOIN incidents i
+                    ON i.created_at::date = d::date
+                    ${dayFilter}
+                GROUP BY d
+                ORDER BY d
+            `, params)
+        ]);
+
+    const toMap = (rows, key, allKeys) =>
+        Object.fromEntries(
+            allKeys.map(k => [
+                k,
+                rows.find(r => r[key] === k)?.count || 0
+            ])
+        );
+
+    return {
+        ...totals.rows[0],
+        byStatus: toMap(byStatus.rows, "status", STATUSES),
+        bySeverity: toMap(bySeverity.rows, "severity", SEVERITIES),
+        byCategory: toMap(byCategory.rows, "category", CATEGORIES),
+        last14Days: perDay.rows,
+        recent: recent.rows
+    };
 }
+
 
 module.exports = {
   CATEGORIES,
