@@ -4,17 +4,18 @@ Plain HTML, CSS, and JavaScript (no framework, no build step). Talks to the Expr
 
 ## Run it
 
-The backend needs to be running first (see the root README / `API.md`).
+Set up the database first (see the root README / `API.md`). Then:
 
 ```bash
-npm start                      # backend on http://localhost:3000
-node frontend/dev-server.js    # frontend on http://localhost:5173
+npm start                      # backend + frontend on http://localhost:3000
 ```
 
-Open **http://localhost:5173** and sign in with a demo account, e.g. `admin@incidex.test` / `Incidex123!`
+Open **http://localhost:3000** and sign in with a demo account, e.g. `admin@incidex.test` / `Incidex123!`
 (other accounts are listed in `database/README.md`).
 
-`dev-server.js` uses only Node built-ins. It serves this folder and forwards every `/api/...` request to the backend, so the browser sees a single origin and the session cookie works without CORS. Set `API_TARGET` or `FRONTEND_PORT` to change the defaults.
+The Express app (`backend/app.js`) serves this folder as static files and handles `/api/...` itself, so the pages and the API share one origin and the session cookie works without CORS.
+
+Optional: `node frontend/dev-server.js` serves the frontend on http://localhost:5173 and forwards `/api/...` to the backend. It uses only Node built-ins. Set `API_TARGET` or `FRONTEND_PORT` to change the defaults.
 
 ## Pages
 
