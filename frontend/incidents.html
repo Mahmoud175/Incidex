@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidents · Incidex</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>Incidents</h1>
+          <p class="muted" id="scope-note"></p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" id="export-btn">Export CSV</button>
+          <a class="btn btn-primary" href="incident-new.html">+ New incident</a>
+        </div>
+      </div>
+
+      <section class="card">
+        <form class="filters" id="filters" role="search">
+          <div class="search-field">
+            <label for="f-search">Search</label>
+            <input id="f-search" type="search" maxlength="200" placeholder="Title, description or asset…">
+          </div>
+          <div>
+            <label for="f-severity">Severity</label>
+            <select id="f-severity"></select>
+          </div>
+          <div>
+            <label for="f-status">Status</label>
+            <select id="f-status"></select>
+          </div>
+          <div>
+            <label for="f-category">Category</label>
+            <select id="f-category"></select>
+          </div>
+          <div>
+            <label for="f-sort">Sort by</label>
+            <select id="f-sort">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="severity">Severity</option>
+              <option value="updated">Recently updated</option>
+            </select>
+          </div>
+          <div>
+            <button type="reset" class="btn btn-secondary btn-block">Clear</button>
+          </div>
+        </form>
+
+        <div class="result-meta" id="result-meta" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Title</th>
+                <th scope="col" class="col-category">Category</th>
+                <th scope="col">Severity</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="col-assignee">Assigned to</th>
+                <th scope="col" class="col-date">Reported</th>
+                <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="incident-rows">
+              <tr><td colspan="8" class="loading">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager" id="pager">
+          <span class="muted" id="page-info"></span>
+          <div class="buttons">
+            <button type="button" class="btn btn-secondary btn-sm" id="prev-btn">← Previous</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="next-btn">Next →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/incidents.js"></script>
+</body>
+</html>

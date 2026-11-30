@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const path = require("path");
 const express = require("express");
 const session = require("express-session");
 
@@ -49,6 +50,20 @@ app.use("/api/auth", authRoutes);
 app.use("/api/incidents", incidentRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/users", userRoutes);
+
+// Frontend: serve the pages, styles, and scripts from /frontend,
+// so the whole app runs on one origin at http://localhost:PORT
+const FRONTEND_DIR = path.join(__dirname, "..", "frontend");
+
+app.use((req, res, next) => {
+    // The dev server script is a development tool, not part of the site
+    if (req.path === "/dev-server.js") {
+        return res.status(404).json({ message: "Endpoint not found" });
+    }
+    next();
+});
+
+app.use(express.static(FRONTEND_DIR));
 
 // Handle unknown endpoints
 app.use((req, res) => {
