@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Incident · Incidex</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <a class="back-link" href="incidents.html">← Back to incidents</a>
+      <div class="page-header">
+        <div>
+          <h1>Report a new incident</h1>
+          <p class="muted">New incidents start with the status <strong>Open</strong>.</p>
+        </div>
+      </div>
+
+      <form id="incident-form" class="detail-grid" novalidate>
+        <section class="card">
+          <div id="form-alert" class="form-alert hidden" role="alert"></div>
+
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" maxlength="150" required placeholder="e.g. Phishing email impersonating payroll">
+            <div class="field-error" id="title-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" maxlength="10000" required
+              placeholder="What happened, when it was noticed, who reported it, and any actions already taken."></textarea>
+            <div class="field-hint"><span id="desc-count">0</span> / 10,000 characters</div>
+            <div class="field-error" id="description-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="affected_asset">Affected asset <span class="optional">(optional)</span></label>
+            <input id="affected_asset" type="text" maxlength="150" placeholder="e.g. Finance file server, user laptop, VPN">
+            <div class="field-error" id="affected_asset-error"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" required></select>
+            <div class="field-error" id="category-error"></div>
+          </div>
+
+          <div class="field">
+            <label for="severity">Severity</label>
+            <select id="severity" required></select>
+            <div class="field-error" id="severity-error"></div>
+          </div>
+
+          <div class="field hidden" id="assign-field">
+            <label for="assigned_to">Assign to <span class="optional">(optional)</span></label>
+            <select id="assigned_to"><option value="">Unassigned</option></select>
+          </div>
+
+          <div class="form-footer">
+            <a class="btn btn-secondary" href="incidents.html">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="save-btn">Save incident</button>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/incident-form.js"></script>
+  <script src="js/incident-new.js"></script>
+</body>
+</html>

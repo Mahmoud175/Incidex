@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident · Incidex</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <a class="back-link" href="incidents.html">← Back to incidents</a>
+
+      <div id="page-error" class="form-alert hidden" role="alert"></div>
+      <div id="loading" class="loading">Loading incident…</div>
+
+      <div id="content" class="hidden">
+        <div class="page-header">
+          <div>
+            <span class="inc-code" id="inc-code"></span>
+            <h1 id="inc-title"></h1>
+            <div class="title-row" id="inc-badges"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-secondary" id="edit-btn">Edit</button>
+            <button type="button" class="btn btn-danger hidden" id="delete-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <!-- View mode -->
+            <section class="card" id="view-card">
+              <div class="card-header"><h2>Description</h2></div>
+              <p class="description-text" id="inc-description"></p>
+            </section>
+
+            <!-- Edit mode -->
+            <section class="card hidden" id="edit-card">
+              <div class="card-header"><h2>Edit incident</h2></div>
+              <form id="edit-form" novalidate>
+                <div id="edit-alert" class="form-alert hidden" role="alert"></div>
+                <div class="field">
+                  <label for="title">Title</label>
+                  <input id="title" type="text" maxlength="150" required>
+                  <div class="field-error" id="title-error"></div>
+                </div>
+                <div class="field">
+                  <label for="description">Description</label>
+                  <textarea id="description" maxlength="10000" required></textarea>
+                  <div class="field-hint"><span id="desc-count">0</span> / 10,000 characters</div>
+                  <div class="field-error" id="description-error"></div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" required></select>
+                    <div class="field-error" id="category-error"></div>
+                  </div>
+                  <div class="field">
+                    <label for="severity">Severity</label>
+                    <select id="severity" required></select>
+                    <div class="field-error" id="severity-error"></div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="affected_asset">Affected asset <span class="optional">(optional)</span></label>
+                  <input id="affected_asset" type="text" maxlength="150">
+                  <div class="field-error" id="affected_asset-error"></div>
+                </div>
+                <div class="form-footer">
+                  <button type="button" class="btn btn-secondary" id="cancel-edit">Cancel</button>
+                  <button type="submit" class="btn btn-primary" id="save-btn">Save changes</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2>Investigation notes <span class="muted" id="comment-count"></span></h2></div>
+              <ul class="comment-list" id="comment-list"><li class="loading">Loading…</li></ul>
+              <form class="comment-form" id="comment-form" novalidate>
+                <label for="comment">Add a note</label>
+                <textarea id="comment" maxlength="5000" placeholder="Findings, actions taken, next steps…"></textarea>
+                <div class="field-error" id="comment-error"></div>
+                <div class="form-footer">
+                  <button type="submit" class="btn btn-primary" id="comment-btn">Post note</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div>
+            <section class="card">
+              <div class="card-header"><h2>Workflow</h2></div>
+              <div class="field">
+                <label for="status">Status</label>
+                <select id="status"></select>
+              </div>
+              <div class="field hidden" id="assign-field">
+                <label for="assigned_to">Assigned to</label>
+                <select id="assigned_to"><option value="">Unassigned</option></select>
+              </div>
+              <dl class="meta-list" id="meta-list"></dl>
+            </section>
+
+            <section class="card">
+              <div class="card-header"><h2>Activity</h2></div>
+              <ul class="timeline" id="timeline"><li class="loading">Loading…</li></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/incident-form.js"></script>
+  <script src="js/incident.js"></script>
+</body>
+</html>

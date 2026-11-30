@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Incidex</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-card">
+      <div class="brand-block">INCIDEX</div>
+      <p class="auth-tagline muted">Security incident management</p>
+
+      <!-- Login -->
+      <form id="login-form" novalidate>
+        <h1 class="sr-only">Sign in</h1>
+        <div id="login-alert" class="form-alert hidden" role="alert"></div>
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" autocomplete="email" required>
+          <div class="field-error" id="login-email-error"></div>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+          <div class="field-error" id="login-password-error"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        <p class="auth-switch muted">No account yet? <button type="button" class="link-btn" data-show="register">Create an account</button></p>
+      </form>
+
+      <!-- Register -->
+      <form id="register-form" class="hidden" novalidate>
+        <h1 class="sr-only">Create an account</h1>
+        <div id="register-alert" class="form-alert hidden" role="alert"></div>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" autocomplete="name" maxlength="100" required>
+          <div class="field-error" id="reg-name-error"></div>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email address</label>
+          <input id="reg-email" type="email" autocomplete="email" required>
+          <div class="field-error" id="reg-email-error"></div>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" autocomplete="new-password" minlength="8" required>
+          <div class="field-hint">At least 8 characters.</div>
+          <div class="field-error" id="reg-password-error"></div>
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" autocomplete="new-password" required>
+          <div class="field-error" id="reg-confirm-error"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        <p class="auth-switch muted">Already registered? <button type="button" class="link-btn" data-show="login">Log in</button></p>
+      </form>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

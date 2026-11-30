@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Incidex</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>Security Incident Overview</h1>
+          <p class="muted" id="scope-note"></p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-primary" href="incident-new.html">+ New incident</a>
+        </div>
+      </div>
+
+      <div id="dash-error" class="form-alert hidden" role="alert"></div>
+
+      <section class="stats" aria-label="Summary">
+        <a class="card stat total" href="incidents.html">
+          <div class="value" id="stat-total">–</div>
+          <div class="label">Total incidents</div>
+        </a>
+        <a class="card stat active" href="incidents.html?sort=severity">
+          <div class="value" id="stat-active">–</div>
+          <div class="label">Active</div>
+          <div class="sub" id="stat-active-sub"></div>
+        </a>
+        <a class="card stat critical" href="incidents.html?severity=critical">
+          <div class="value" id="stat-critical">–</div>
+          <div class="label">Critical &amp; active</div>
+        </a>
+        <a class="card stat resolved" href="incidents.html?status=resolved">
+          <div class="value" id="stat-resolved">–</div>
+          <div class="label">Resolved / closed</div>
+          <div class="sub" id="stat-resolved-sub"></div>
+        </a>
+      </section>
+
+      <div class="dash-grid">
+        <section class="card">
+          <div class="card-header"><h2>Incidents by severity</h2></div>
+          <div class="bar-chart" id="severity-chart"><div class="loading">Loading…</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2>Incidents by status</h2></div>
+          <div class="bar-chart" id="status-chart"><div class="loading">Loading…</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2>Reported in the last 14 days</h2></div>
+          <div id="trend-chart"><div class="loading">Loading…</div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Recent incidents</h2>
+            <a href="incidents.html" class="btn btn-secondary btn-sm">View all</a>
+          </div>
+          <ul class="recent-list" id="recent-list"><li class="loading">Loading…</li></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
