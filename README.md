@@ -1,235 +1,344 @@
 # Incidex
 
-Incidex is a website for tracking security problems (we call them **incidents**).
+Incidex is a web application for reporting, managing, and tracking cybersecurity incidents from one central dashboard. Reporters log incidents, analysts investigate and resolve them, and admins oversee everything, with a full audit trail of every change.
 
-- **Reporters** report a problem, like a phishing email or a lost laptop.
-- **Analysts** look into the problem and fix it.
-- **Admins** can see and do everything.
-
-Every change is saved, so you can always see who did what and when.
-
-**Built with:** Node.js, Express, PostgreSQL, and plain HTML, CSS, and JavaScript.
+**Stack:** Node.js · Express 5 · PostgreSQL · express-session · bcryptjs · plain HTML/CSS/JavaScript (no framework, no build step)
 
 ---
 
-## What you can do
+## Contents
 
-- **Log in or sign up.** New accounts start as reporters.
-- **Dashboard:** see how many incidents there are, how serious they are, and which ones are new. Click any number or bar to see the matching incidents.
-- **Incident list:** search, filter, sort, and download the list as a CSV file.
-- **Report an incident:** fill in a short form.
-- **Incident page:** edit it, change its status, assign it to an analyst, add notes, and see its full history.
-- **Dark mode**, and it works on phones too.
+1. [Features](#features)
+2. [Quick start](#quick-start)
+3. [Demo accounts](#demo-accounts)
+4. [How it fits together](#how-it-fits-together)
+5. [Project structure](#project-structure)
+6. [Roles and permissions](#roles-and-permissions)
+7. [Frontend](#frontend)
+8. [Backend API](#backend-api)
+9. [Database](#database)
+10. [Security](#security)
+11. [Testing](#testing)
+12. [Troubleshooting](#troubleshooting)
 
 ---
 
-## How to run it
+## Features
 
-### What you need
+- **Login and registration** with server-side sessions (new accounts are reporters)
+- **Dashboard** with stat cards, incidents by severity and by status, a 14-day trend chart, and recent incidents. Every card and bar links to the matching filtered list
+- **Incident list** with search, filters (severity, status, category), sorting, pagination, and CSV export. Filters are kept in the URL, so views can be bookmarked
+- **Report an incident** with client-side and server-side validation. Analysts and admins can assign it on creation
+- **Incident detail** to edit fields, change status, assign an analyst, add investigation notes, and see a full activity timeline
+- **Role-based access control** enforced by the backend (reporter, analyst, admin)
+- **Light and dark theme**, responsive down to phone width
 
-- **Node.js** (version 18 or newer)
-- **A PostgreSQL database.** You can get a free one at [neon.tech](https://neon.tech), or install PostgreSQL on your computer.
+---
 
-### Step 1: Get a database
+## Quick start
 
-**Easy way (Neon):**
-1. Make a free account at [neon.tech](https://neon.tech).
-2. Create a project called `incidex`.
-3. Click **Connect** and copy the connection string (it starts with `postgresql://`).
+### Prerequisites
 
-**On your own computer:** create a database called `incidex`. Your connection string looks like this:
+- Node.js 18+ and npm
+- A PostgreSQL database (a free [Neon](https://neon.tech) project or a local PostgreSQL)
+
+### 1. Get a database
+
+**Option A: Neon (about 5 minutes)**
+1. Create a free account at [neon.tech](https://neon.tech) and a project called `incidex`.
+2. On the project dashboard click **Connect** and copy the connection string.
+
+**Option B: local PostgreSQL**
+Create a database named `incidex`. Your connection string will look like
 `postgresql://postgres:yourpassword@localhost:5432/incidex`
 
-### Step 2: Make your settings file
-
-Copy the example settings file:
+### 2. Configure and run
 
 ```bash
-cp .env.example .env          # On Windows: copy .env.example .env
+cp .env.example .env          # Windows: copy .env.example .env
 ```
 
-Open `.env` and fill it in:
+Fill in `.env`:
 
 ```env
 PORT=3000
-DATABASE_URL=postgresql://...     # paste your connection string here
-SESSION_SECRET=...                # any long random text
+DATABASE_URL=postgresql://...        # from step 1
+SESSION_SECRET=...                   # any long random string
 ```
 
-To make a random secret, run:
+Generate a session secret with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-> **Never upload `.env` to GitHub.** It has your database password. Git already ignores it.
-
-### Step 3: Install and start
+Then:
 
 ```bash
-npm install          # download the packages
-npm run db:setup     # create the tables and add sample data
-npm start            # start the website
+npm install
+npm run db:setup     # creates the tables and loads demo data
+npm run db:test      # optional: 13 checks that the database layer works
+npm start            # backend + frontend on http://localhost:3000
 ```
 
-Now open **http://localhost:3000** in your browser and log in.
+Open **http://localhost:3000** and sign in with one of the [demo accounts](#demo-accounts).
 
-### Useful commands
+You should see `Done: 6 users, 11 incidents ...` after `db:setup` and `All 13 checks passed.` after `db:test`.
+
+> `.env` is in `.gitignore`, so passwords never go to GitHub. Share the connection string with the team privately, not in the repo.
+
+### npm scripts
 
 | Command | What it does |
 |---|---|
-| `npm start` | Starts the website |
-| `npm run dev` | Starts the website and restarts it when you save a file |
-| `npm run db:setup` | Resets the database and adds sample data. **This deletes all your data.** |
-| `npm run db:test` | Runs 13 quick checks to make sure the database works |
+| `npm start` | Starts the app (API + frontend) on `PORT` (default 3000) |
+| `npm run dev` | Same, but restarts automatically when files change |
+| `npm run db:setup` | Rebuilds the tables from `database/schema.sql` and loads demo data. **Wipes existing data** |
+| `npm run db:test` | Runs 13 checks against the database layer |
+| `node frontend/dev-server.js` | Optional: serves the frontend on port 5173 and forwards `/api` to the backend |
 
 ---
 
-## Test accounts
+## Demo accounts
 
-Every test account uses the password **`Incidex123!`**
+All demo accounts use the password **`Incidex123!`** (test data only).
 
 | Email | Role |
 |---|---|
-| admin@incidex.test | Admin |
-| sarah@incidex.test, daniel@incidex.test | Analyst |
-| emily@incidex.test, marcus@incidex.test, priya@incidex.test | Reporter |
+| admin@incidex.test | admin |
+| sarah@incidex.test, daniel@incidex.test | analyst |
+| emily@incidex.test, marcus@incidex.test, priya@incidex.test | reporter |
 
 ---
 
-## How it works
+## How it fits together
 
-One server does everything. It shows the web pages **and** answers data requests.
+One Express server serves both the web pages and the API, so the whole app runs on a single origin.
 
 ```
-Your browser  →  Express server (port 3000)
-                     ├── /api/...    → checks who you are → reads/writes the database
-                     └── everything else → sends the web pages (frontend folder)
+Browser ── http://localhost:3000 ──▶ Express (backend/app.js)
+                                       │
+                 ┌─────────────────────┴─────────────────────┐
+                 │ /api/*                                    │ everything else
+                 ▼                                           ▼
+     API routes + auth/role middleware          express.static(frontend/)
+     (backend/routes, controllers)              index.html, dashboard.html, css/, js/ ...
+                 │
+                 ▼ parameterized SQL (db/*.js)
+            PostgreSQL
 ```
 
-1. You open a page, for example the dashboard.
-2. The page asks the server for data, for example `GET /api/dashboard/stats`.
-3. The server checks that you're logged in and allowed to see it.
-4. The server gets the data from the database and sends it back.
-5. The page shows it.
-
-**Logging in:** when you log in, the server gives your browser a cookie. The browser sends it with every request, so the server knows who you are. JavaScript can't read this cookie, which makes it harder to steal.
+- **Request flow:** a page's script calls `js/api.js` → `fetch("/api/...")` → Express route → middleware (login and permission checks) → controller → `db/` function → PostgreSQL → JSON response → the page renders it.
+- **Sessions:** on login the server sets an `HttpOnly`, `SameSite=Lax` cookie named `incidex.sid` (24-hour lifetime). The browser sends it automatically with every `/api` call. Pages and API share one origin, so no CORS setup is needed and no tokens are kept in `localStorage`.
+- **Route order matters:** `/api` routes are registered before the static files, so an API path can never be shadowed by a file. Unknown paths still return a JSON `404`. `frontend/dev-server.js` is never served.
 
 ---
 
-## Folders
+## Project structure
 
-| Folder / file | What's inside |
-|---|---|
-| `backend/` | The server: routes, permission checks, and request handling |
-| `db/` | All the code that talks to the database |
-| `database/` | The table design (`schema.sql`) and a diagram (`erd.png`) |
-| `frontend/` | The web pages, styles, and page scripts |
-| `scripts/` | The `db:setup` and `db:test` scripts |
-| `API.md` | Full list of every API request, with examples |
-| `.env.example` | Example settings file |
-
-### Web pages
-
-| Page | What it shows |
-|---|---|
-| `index.html` | Log in / sign up |
-| `dashboard.html` | Numbers, charts, and recent incidents |
-| `incidents.html` | The list of incidents |
-| `incident-new.html` | Form to report a new incident |
-| `incident.html?id=5` | One incident: details, notes, and history |
+```
+Incidex/
+├── backend/
+│   ├── server.js                 # starts the server
+│   ├── app.js                    # Express app: sessions, /api routes, serves frontend/, error handling
+│   ├── routes/                   # auth, incidents, dashboard, users
+│   ├── controllers/              # request validation + responses
+│   └── middleware/               # requireAuth, requireRole, requireIncidentAccess, requireDeletePermission
+├── db/
+│   ├── index.js                  # connection pool + query() / withTransaction()
+│   ├── users.js                  # users + login check (bcrypt)
+│   └── incidents.js              # incidents, filters, comments, history, dashboard stats
+├── database/
+│   ├── schema.sql                # tables, constraints, indexes (re-running resets the DB)
+│   └── erd.png / erd.dot         # ER diagram
+├── frontend/
+│   ├── index.html                # login / register
+│   ├── dashboard.html
+│   ├── incidents.html
+│   ├── incident-new.html
+│   ├── incident.html             # incident.html?id=N
+│   ├── css/styles.css
+│   ├── js/                       # api.js, common.js, incident-form.js + one script per page
+│   └── dev-server.js             # optional standalone dev server (port 5173)
+├── scripts/
+│   ├── setupDb.js                # npm run db:setup
+│   └── testDb.js                 # npm run db:test
+├── API.md                        # full API reference
+├── .env.example
+└── package.json
+```
 
 ---
 
-## Who can do what
+## Roles and permissions
 
-| Action | Reporter | Analyst | Admin |
+Everyone who registers is a **reporter**. There is no API endpoint for changing roles yet. Analysts and admins come from the demo data, or are promoted with `updateUserRole()` in `db/users.js`.
+
+| Permission | Reporter | Analyst | Admin |
 |---|---|---|---|
-| Report an incident | ✅ | ✅ | ✅ |
-| See incidents | Only their own | All | All |
-| Edit an incident / change its status | Only their own | All | All |
-| Assign an incident to someone | ❌ | ✅ | ✅ |
-| Delete an incident | Only their own | ❌ | All |
-| Add notes, see history, see dashboard | Only their own | All | All |
+| Create incidents | ✅ | ✅ | ✅ |
+| View incidents | Own only | All | All |
+| Update incidents and change status | Own only | All | All |
+| Assign incidents | ❌ | ✅ | ✅ |
+| Delete incidents | Own only | ❌ | All |
+| View and add comments | Own only | All | All |
+| View incident history | Own only | All | All |
+| Dashboard statistics | Own only | All | All |
 
-**Important:** these rules are checked by the **server**, not just the web page. Even if someone skips the website and sends requests directly, the server still blocks them.
-
-There's no button to change someone's role yet. New users are always reporters.
+The frontend hides buttons a user can't use, but that is only for convenience. **Every rule is enforced by the backend**, so calling the API directly gets the same result. A reporter who asks for someone else's incident gets `404` (not `403`), so they can't even confirm the ID exists.
 
 ---
 
-## API (data requests)
+## Frontend
 
-All data requests start with `/api`. Here are the main ones. See **[API.md](API.md)** for the full details.
+Plain HTML, CSS, and JavaScript in `frontend/`, served by Express.
 
-| Request | What it does |
+### Pages
+
+| File | Screen |
 |---|---|
-| `POST /api/auth/register` | Sign up |
-| `POST /api/auth/login` | Log in |
-| `POST /api/auth/logout` | Log out |
-| `GET /api/auth/me` | Who am I? |
-| `GET /api/incidents` | List incidents (with search and filters) |
-| `POST /api/incidents` | Report a new incident |
-| `GET /api/incidents/5` | Get one incident |
-| `PATCH /api/incidents/5` | Change an incident |
-| `DELETE /api/incidents/5` | Delete an incident |
-| `GET` / `POST /api/incidents/5/comments` | Read or add notes |
-| `GET /api/incidents/5/history` | See the change history |
-| `GET /api/dashboard/stats` | Numbers for the dashboard |
-| `GET /api/users/analysts` | People you can assign incidents to |
+| `index.html` | Login / register |
+| `dashboard.html` | Stat cards, severity and status charts, 14-day trend, recent incidents |
+| `incidents.html` | Incident list: search, filter (severity/status/category), sort, pagination, delete, CSV export |
+| `incident-new.html` | Report a new incident (analysts/admins can assign it) |
+| `incident.html?id=N` | Incident detail: edit, change status, assign, delete, investigation notes, activity history |
+
+### Scripts
+
+| File | Purpose |
+|---|---|
+| `js/api.js` | The only place that calls `fetch`. One function per API route, plus the category/severity/status values |
+| `js/common.js` | Session check and redirect, sidebar, badges, date formatting, toasts, confirm dialog, dark/light theme |
+| `js/incident-form.js` | Validation and helpers shared by the create and edit forms |
+| `js/login.js`, `js/dashboard.js`, `js/incidents.js`, `js/incident-new.js`, `js/incident.js` | One script per page |
+
+### Notes
+
+- Every protected page calls `GET /api/auth/me` first. A `401` redirects to the login page.
+- The frontend only uses relative URLs (`/api/...`), so it works the same behind Express or behind the optional `dev-server.js` proxy.
+- All user-entered text is escaped before it is rendered (`escapeHtml` in `common.js`).
+- CSV export escapes cells that start with `=`, `+`, `-`, or `@`, so spreadsheet apps can't run them as formulas.
+
+---
+
+## Backend API
+
+Base URL: `http://localhost:3000/api`. All requests and responses are JSON. Errors look like `{ "message": "Incident not found" }`.
+
+**The full reference, with request/response examples for every endpoint, is in [`API.md`](API.md).**
+
+| Method | Endpoint | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | No | Health check |
+| POST | `/api/auth/register` | No | Create an account (always a reporter) |
+| POST | `/api/auth/login` | No | Log in, starts a session |
+| POST | `/api/auth/logout` | Yes | Log out |
+| GET | `/api/auth/me` | Yes | Current user |
+| GET | `/api/incidents` | Yes | List with `search, status, severity, category, sort, limit, offset` |
+| POST | `/api/incidents` | Yes | Create (always starts as `open`) |
+| GET | `/api/incidents/:id` | Yes | One incident |
+| PATCH / PUT | `/api/incidents/:id` | Yes | Update fields, status, or assignment |
+| DELETE | `/api/incidents/:id` | Yes | Delete (admin, or the reporter who created it) |
+| GET / POST | `/api/incidents/:id/comments` | Yes | Investigation notes |
+| GET | `/api/incidents/:id/history` | Yes | Change timeline |
+| GET | `/api/dashboard/stats` | Yes | Everything the dashboard needs in one call |
+| GET | `/api/users/analysts` | Analyst/Admin | Users who can be assigned incidents |
 
 **Allowed values**
-- **Category:** phishing, malware, unauthorized_access, data_leak, dos, other
-- **Severity:** low, medium, high, critical
-- **Status:** open → investigating → contained → resolved → closed
+- category: `phishing`, `malware`, `unauthorized_access`, `data_leak`, `dos`, `other`
+- severity: `low`, `medium`, `high`, `critical`
+- status: `open` → `investigating` → `contained` → `resolved` → `closed`
+- sort: `newest` (default), `oldest`, `severity`, `updated`; `limit` 1–100
+
+**Status codes:** `200` OK · `201` created · `400` invalid input · `401` not logged in / wrong credentials · `403` not allowed · `404` not found or not accessible · `409` duplicate email · `413` body too large · `500` server error
 
 ---
 
 ## Database
 
-There are 4 tables:
+PostgreSQL. The backend talks to it only through the functions in `db/`, so nobody else on the team has to write SQL.
 
-| Table | What it stores |
+![ER diagram](database/erd.png)
+
+Regenerate the diagram with `dot -Tpng database/erd.dot -o database/erd.png`.
+
+### Tables
+
+- **users**: `id, name, email (unique), password_hash, role (reporter | analyst | admin), created_at`
+- **incidents**: `id, title, description, category, severity, status, affected_asset, reported_by → users, assigned_to → users (optional), created_at, updated_at, resolved_at`
+- **incident_comments**: `id, incident_id → incidents, user_id → users, comment, created_at`
+- **incident_history**: `id, incident_id → incidents, changed_by → users, field_changed, old_value, new_value, changed_at`. One row per field that changed, which gives a full timeline
+
+Deleting an incident also deletes its comments and history (`ON DELETE CASCADE`). A user who reported incidents can't be deleted (`ON DELETE RESTRICT`), so history never loses who reported what.
+
+### Data-access functions
+
+**db/incidents.js**
+
+| Function | Returns |
 |---|---|
-| `users` | Name, email, role, and a scrambled (hashed) password |
-| `incidents` | Each incident: title, description, category, severity, status, who reported it, who it's assigned to |
-| `incident_comments` | Notes people add to an incident |
-| `incident_history` | Every change to an incident: what changed, from what, to what, and who changed it |
+| `createIncident(fields, reportedByUserId)` | New incident (status starts as `open`, history row added) |
+| `getIncidents({ status, severity, category, assignedTo, reportedBy, search, from, to, sort, limit, offset })` | `{ incidents, total, limit, offset }` |
+| `getIncidentById(id)` | Incident with `reported_by_name` / `assigned_to_name`, or `null` |
+| `updateIncident(id, changes, changedByUserId)` | Updated incident or `null`. Logs each changed field and sets/clears `resolved_at` automatically |
+| `deleteIncident(id)` | `true` / `false` |
+| `addComment(incidentId, userId, text)` / `getComments(incidentId)` / `deleteComment(id)` | Comment rows (with `user_name`) |
+| `getHistory(incidentId)` | Timeline rows (with `changed_by_name`) |
+| `getDashboardStats(reportedBy?)` | `total, open_total, open_critical, unassigned, avg_hours_to_resolve, byStatus, bySeverity, byCategory, last14Days, recent` |
 
-![Database diagram](database/erd.png)
+**db/users.js**
 
-- When you delete an incident, its notes and history are deleted too.
-- The rest of the code never writes SQL directly. It uses the functions in `db/incidents.js` and `db/users.js`.
+| Function | Returns |
+|---|---|
+| `createUser({ name, email, password, role })` | User without the hash (throws if the email is taken) |
+| `verifyLogin(email, password)` | User or `null` |
+| `getUserById(id)` / `getUserByEmail(email)` | User or `null` |
+| `listUsers(role?)` | Users, e.g. `listUsers("analyst")` |
+| `updateUserRole(id, role)` / `deleteUser(id)` | Updated user / `true` or `false` |
+
+Invalid category, severity, or status values throw `Error("Invalid ...")`, so routes can answer with a `400`.
 
 ---
 
 ## Security
 
-- **Passwords** are hashed with bcrypt. The real password is never stored.
-- **Login cookie:** JavaScript can't read it, and it's only sent to this website.
-- **Permissions** are checked by the server on every request.
-- **SQL injection** is blocked. All database queries use safe parameters.
-- **XSS** is blocked. Text that users type is cleaned before it's shown on a page.
-- **Wrong IDs:** if you ask for someone else's incident, you get "not found". You can't even tell that it exists.
+**Authentication and sessions**
+- Passwords are stored as bcrypt hashes. `password_hash` is never returned by any function or endpoint.
+- Login regenerates the session ID to prevent session fixation.
+- The session cookie is `HttpOnly` and `SameSite=Lax`, so page scripts can't read it.
 
-**Before putting this online for real**, you would also need HTTPS, sessions that survive a restart, CSRF protection, and a limit on login attempts.
+**Authorization**
+- Every `/api` route except register, login, and health requires a session (`requireAuth`).
+- Role and ownership checks run in middleware (`requireRole`, `requireIncidentAccess`, `requireDeletePermission`), never only in the UI.
+
+**Input handling**
+- All input is validated on the server (lengths, allowed values, IDs), in addition to the browser checks.
+- Every query uses `$1, $2, ...` parameters, never string concatenation, so input can't become SQL injection (covered by `db:test`).
+- Sorting only accepts the 4 known options, so `ORDER BY` can't be injected either.
+- The frontend escapes all user text before rendering it (prevents XSS).
+
+**Data integrity**
+- Updates run in a transaction with a row lock, so two analysts editing the same incident at once won't lose a change or its history.
+
+**Before a production deployment** you would still need HTTPS with `secure` cookies, a persistent session store (sessions are in memory and are lost on restart), CSRF protection, and rate limiting on login.
 
 ---
 
 ## Testing
 
-- `npm run db:test` runs 13 checks, including login, filters, history, and a SQL injection test.
-- The whole website was also tested from start to finish with the real server and database.
+- `npm run db:test` runs 13 checks on the database layer: login (right and wrong password), duplicate emails, create and validation, filtering, search text treated as data (no SQL injection), history on assign and status change, `resolved_at` handling, comments, dashboard stats, and cascading deletes.
+- The API has been tested for registration, login/logout, sessions, duplicate emails, incident create/read/update/delete, search and filters, validation, assignment, resolution, comments, history, dashboard stats, role-based access, and cross-user access prevention.
+- End to end: the frontend has been tested against the real backend and database. That covers login, dashboard, filtered lists, the detail page, creating and updating incidents, and direct API calls as a reporter (blocked as expected).
 
 ---
 
-## Problems and fixes
+## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `SESSION_SECRET is missing from .env` | Add `SESSION_SECRET=...` to your `.env` file |
-| `connect ECONNREFUSED` | Your database isn't reachable. Check `DATABASE_URL` in `.env` |
-| "Can't reach the server" | Run `npm start`, then open http://localhost:3000 (don't open the HTML file directly) |
-| You got logged out after restarting | That's normal. Just log in again |
-| Port 3000 is busy | Change `PORT` in `.env` to another number, like 3001 |
-| The sample data is messed up | Run `npm run db:setup` to reset it (this deletes everything) |
+| `SESSION_SECRET is missing from .env` | Add `SESSION_SECRET=...` to `.env` (see [Quick start](#2-configure-and-run)) |
+| `connect ECONNREFUSED` / database errors | Check `DATABASE_URL` in `.env` and that the database is running |
+| "Can't reach the server. Is the backend running?" | Start it with `npm start` and open http://localhost:3000 (not the HTML file directly) |
+| Logged out after restarting the server | Expected: sessions are kept in memory. Log in again |
+| Port 3000 already in use | Set a different `PORT` in `.env` |
+| Demo data looks wrong or messy | `npm run db:setup` resets everything (this deletes all data) |
